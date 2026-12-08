@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/gustavosilva/tidemark/internal/tide"
 )
@@ -83,5 +84,17 @@ func TestICSText(t *testing.T) {
 		if got := icsText.Replace(tt.in); got != tt.want {
 			t.Errorf("%q: got %q, want %q", tt.in, got, tt.want)
 		}
+	}
+}
+
+func TestICSFold(t *testing.T) {
+	s := "SUMMARY:" + strings.Repeat("é", 80)
+	for _, l := range strings.Split(icsFold(s), "\r\n") {
+		if len(l) > 75 || !utf8.ValidString(l) {
+			t.Fatalf("bad line %q (%d octets)", l, len(l))
+		}
+	}
+	if got := strings.ReplaceAll(icsFold(s), "\r\n ", ""); got != s {
+		t.Fatalf("unfold mismatch: %q", got)
 	}
 }
