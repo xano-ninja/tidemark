@@ -21,7 +21,7 @@ Requires Go 1.22 or later.
 
 `ics` takes the same flags and writes one calendar event per window to stdout, in UTC.
 
-Times are shown in the station's local zone. Station lists and predictions are cached under the user cache directory (`~/.cache/tidemark` on Linux). Station lists are refetched after seven days; predictions are kept.
+Times are shown in the station's local zone. Station lists and predictions are cached under the user cache directory (`~/.cache/tidemark` on Linux). Station lists are refetched after seven days; predictions are kept. Pass `--refresh` to refetch and overwrite the cache.
 
 ## Status
 

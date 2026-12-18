@@ -19,6 +19,9 @@ const StationsTTL = 7 * 24 * time.Hour
 const day = 24 * time.Hour
 
 type Source struct {
+	// Refresh skips cached files on read; fetched results are still written.
+	Refresh bool
+
 	src tide.Source
 	dir string
 	now func() time.Time
@@ -44,7 +47,7 @@ func (s *Source) Name() string { return s.src.Name() }
 
 func (s *Source) Stations(ctx context.Context) ([]tide.Station, error) {
 	path := filepath.Join(s.dir, "stations.json")
-	if fi, err := os.Stat(path); err == nil && s.now().Sub(fi.ModTime()) < StationsTTL {
+	if fi, err := os.Stat(path); err == nil && !s.Refresh && s.now().Sub(fi.ModTime()) < StationsTTL {
 		var list []tide.Station
 		if err := read(path, &list); err == nil {
 			return list, nil
@@ -67,6 +70,10 @@ func (s *Source) Extremes(ctx context.Context, stationID string, from, to time.T
 	)
 	for d := from.Truncate(day); d.Before(to); d = d.Add(day) {
 		var es []tide.Extreme
+		if s.Refresh {
+			missing = append(missing, d)
+			continue
+		}
 		if err := read(s.dayPath(stationID, d), &es); err != nil {
 			missing = append(missing, d)
 			continue

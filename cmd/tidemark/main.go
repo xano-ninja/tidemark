@@ -27,16 +27,21 @@ func rootCmd() *cobra.Command {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
+	root.PersistentFlags().BoolVar(&refresh, "refresh", false, "refetch instead of reading the cache")
 	root.AddCommand(stationsCmd(), todayCmd(), weekCmd(), windowsCmd(), icsCmd())
 	return root
 }
+
+var refresh bool
 
 func source() (tide.Source, error) {
 	dir, err := cache.Dir()
 	if err != nil {
 		return nil, err
 	}
-	return cache.New(noaa.New(), dir), nil
+	c := cache.New(noaa.New(), dir)
+	c.Refresh = refresh
+	return c, nil
 }
 
 func stationsCmd() *cobra.Command {
