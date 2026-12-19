@@ -9,6 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/gustavosilva/tidemark/internal/sun"
 	"github.com/gustavosilva/tidemark/internal/tide"
 )
 
@@ -16,6 +17,7 @@ type windowOpts struct {
 	below         float64
 	days          int
 	after, before string
+	daylight      bool
 }
 
 func windowsCmd() *cobra.Command {
@@ -32,13 +34,18 @@ func windowsCmd() *cobra.Command {
 			return printWindows(cmd.Context(), cmd.OutOrStdout(), src, args[0], time.Now(), o)
 		},
 	}
+	windowFlags(cmd, &o)
+	return cmd
+}
+
+func windowFlags(cmd *cobra.Command, o *windowOpts) {
 	f := cmd.Flags()
 	f.Float64Var(&o.below, "below", 0, "height in metres the water must be under")
 	f.IntVar(&o.days, "days", 7, "number of local days to search")
 	f.StringVar(&o.after, "after", "00:00", "earliest local time of day")
 	f.StringVar(&o.before, "before", "24:00", "latest local time of day")
+	f.BoolVar(&o.daylight, "daylight", false, "only between sunrise and sunset")
 	cmd.MarkFlagRequired("below")
-	return cmd
 }
 
 type span struct {
@@ -100,6 +107,10 @@ func findWindows(ctx context.Context, src tide.Source, id string, now time.Time,
 		day := from.AddDate(0, 0, d)
 		lo := time.Date(day.Year(), day.Month(), day.Day(), 0, after, 0, 0, loc)
 		hi := time.Date(day.Year(), day.Month(), day.Day(), 0, before, 0, 0, loc)
+		if o.daylight {
+			rise, set := sun.Daylight(day, st.Lat, st.Lon)
+			lo, hi = maxTime(lo, rise), minTime(hi, set)
+		}
 		for _, win := range ws {
 			s, e := maxTime(win.Start, lo), minTime(win.End, hi)
 			if s.Before(e) {

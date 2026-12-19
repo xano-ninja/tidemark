@@ -18,7 +18,7 @@ type fakeSource struct {
 func (f *fakeSource) Name() string { return "fake" }
 
 func (f *fakeSource) Stations(context.Context) ([]tide.Station, error) {
-	return []tide.Station{{ID: "9447130", Name: "Seattle, WA", Timezone: "America/Los_Angeles"}}, nil
+	return []tide.Station{{ID: "9447130", Name: "Seattle, WA", Lat: 47.6026, Lon: -122.3393, Timezone: "America/Los_Angeles"}}, nil
 }
 
 func (f *fakeSource) Extremes(_ context.Context, _ string, from, to time.Time) ([]tide.Extreme, error) {

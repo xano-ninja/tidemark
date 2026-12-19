@@ -15,9 +15,10 @@ Requires Go 1.22 or later.
     tidemark today 9447130
     tidemark week 9447130
     tidemark windows 9447130 --below 0.3 --before 10:00
+    tidemark windows 9447130 --below 0.5 --daylight
     tidemark ics 9447130 --below 0.3 --before 10:00 > low.ics
 
-`windows` lists the spans when the water is under `--below` metres, cut to the local hours between `--after` and `--before`, over `--days` days (default 7). Heights between low and high water are interpolated along a half cosine.
+`windows` lists the spans when the water is under `--below` metres, cut to the local hours between `--after` and `--before`, over `--days` days (default 7). `--daylight` also cuts them to between sunrise and sunset at the station. Heights between low and high water are interpolated along a half cosine.
 
 `ics` takes the same flags and writes one calendar event per window to stdout, in UTC.
 

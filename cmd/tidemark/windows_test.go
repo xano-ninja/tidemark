@@ -47,6 +47,18 @@ func TestPrintWindows(t *testing.T) {
 			not:  []string{"Tue 10 Nov"},
 		},
 		{
+			name: "daylight",
+			opts: windowOpts{below: 1.0, days: 2, after: "00:00", before: "24:00", daylight: true},
+			want: []string{"Mon 09 Nov  07:05-09:00", "Mon 09 Nov  15:00-16:40", "Tue 10 Nov  07:07-08:31"},
+			not:  []string{"03:00", "21:00", "03:28"},
+		},
+		{
+			name: "daylight and before",
+			opts: windowOpts{below: 1.0, days: 1, after: "00:00", before: "08:00", daylight: true},
+			want: []string{"Mon 09 Nov  07:05-08:00"},
+			not:  []string{"15:00"},
+		},
+		{
 			name: "one day",
 			opts: windowOpts{below: 1.0, days: 1, after: "00:00", before: "24:00"},
 			not:  []string{"Tue 10 Nov"},

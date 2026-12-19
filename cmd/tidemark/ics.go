@@ -27,12 +27,7 @@ func icsCmd() *cobra.Command {
 			return writeICS(cmd.Context(), cmd.OutOrStdout(), src, args[0], time.Now(), o)
 		},
 	}
-	f := cmd.Flags()
-	f.Float64Var(&o.below, "below", 0, "height in metres the water must be under")
-	f.IntVar(&o.days, "days", 7, "number of local days to search")
-	f.StringVar(&o.after, "after", "00:00", "earliest local time of day")
-	f.StringVar(&o.before, "before", "24:00", "latest local time of day")
-	cmd.MarkFlagRequired("below")
+	windowFlags(cmd, &o)
 	return cmd
 }
 
