@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/gustavosilva/tidemark/internal/cache"
+	"github.com/gustavosilva/tidemark/internal/dhn"
 	"github.com/gustavosilva/tidemark/internal/noaa"
 	"github.com/gustavosilva/tidemark/internal/tide"
 )
@@ -27,21 +28,46 @@ func rootCmd() *cobra.Command {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
-	root.PersistentFlags().BoolVar(&refresh, "refresh", false, "refetch instead of reading the cache")
+	f := root.PersistentFlags()
+	f.BoolVar(&refresh, "refresh", false, "refetch instead of reading the cache")
+	f.StringVar(&sourceName, "source", "noaa", "prediction source: noaa or dhn")
+	f.StringVar(&dhnDir, "dhn-dir", "", "directory of DHN tables (default <config dir>/tidemark/dhn)")
 	root.AddCommand(stationsCmd(), todayCmd(), weekCmd(), windowsCmd(), icsCmd())
 	return root
 }
 
-var refresh bool
+var (
+	refresh    bool
+	sourceName string
+	dhnDir     string
+)
 
 func source() (tide.Source, error) {
-	dir, err := cache.Dir()
-	if err != nil {
-		return nil, err
+	switch sourceName {
+	case "noaa":
+		dir, err := cache.Dir()
+		if err != nil {
+			return nil, err
+		}
+		c := cache.New(noaa.New(), dir)
+		c.Refresh = refresh
+		return c, nil
+	case "dhn":
+		// Not cached: the tables are already on disk, and the cache would
+		// keep days missing from them as empty for good.
+		dir := dhnDir
+		if dir == "" {
+			var err error
+			if dir, err = dhn.Dir(); err != nil {
+				return nil, err
+			}
+		}
+		if _, err := os.Stat(dir); err != nil {
+			return nil, fmt.Errorf("dhn tables: %w", err)
+		}
+		return dhn.New(os.DirFS(dir)), nil
 	}
-	c := cache.New(noaa.New(), dir)
-	c.Refresh = refresh
-	return c, nil
+	return nil, fmt.Errorf("unknown source %q, want noaa or dhn", sourceName)
 }
 
 func stationsCmd() *cobra.Command {
