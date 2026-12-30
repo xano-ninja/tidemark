@@ -142,3 +142,54 @@ func TestStations(t *testing.T) {
 		t.Fatalf("got %d fetches and %v", f.nst, list)
 	}
 }
+
+func TestRefresh(t *testing.T) {
+	f := newFake()
+	dir := t.TempDir()
+	ctx := context.Background()
+	warm := New(f, dir)
+	if _, err := warm.Stations(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := warm.Extremes(ctx, "9447130", utc(9, 0), utc(10, 0)); err != nil {
+		t.Fatal(err)
+	}
+
+	f.stations[0].Name = "Seattle (renamed)"
+	f.extremes[0].Height = 9
+	f.nst, f.calls = 0, nil
+	c := New(f, dir)
+	c.Refresh = true
+	list, err := c.Stations(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	es, err := c.Extremes(ctx, "9447130", utc(9, 0), utc(10, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.nst != 1 || len(f.calls) != 1 {
+		t.Fatalf("got %d station and %d extreme fetches, want 1 and 1", f.nst, len(f.calls))
+	}
+	if list[0].Name != "Seattle (renamed)" || es[0].Height != 9 {
+		t.Fatalf("refresh returned cached data: %v %v", list[0], es[0])
+	}
+
+	// The refetched results replace the cached files.
+	f.nst, f.calls = 0, nil
+	c = New(f, dir)
+	list, err = c.Stations(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	es, err = c.Extremes(ctx, "9447130", utc(9, 0), utc(10, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.nst != 0 || len(f.calls) != 0 {
+		t.Errorf("got %d station and %d extreme fetches after refresh, want none", f.nst, len(f.calls))
+	}
+	if list[0].Name != "Seattle (renamed)" || es[0].Height != 9 {
+		t.Errorf("cache not overwritten: %v %v", list[0], es[0])
+	}
+}
