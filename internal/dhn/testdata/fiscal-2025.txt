@@ -1,0 +1,9 @@
+PORTO DO RIO DE JANEIRO - ILHA FISCAL (ESTADO DO RIO DE JANEIRO)
+Latitude: 22º 53,8' S   Longitude: 43º 10,0' W   Fuso: -03.0   Ano: 2025
+Instituição: DHN   41 Componentes   Nível Médio: 0,69 m   Carta: 1512
+
+Lua   Dia              Hora   Alt. (m)
+      QUA 31/12/2025   0215   1.0
+                       0822   0.1
+                       1448   1.1
+                       2103   0.3
